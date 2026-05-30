@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Learning em Sistemas CRISPR-Cas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Brand Colors */
+            --primary: #1658FF;
+            --bg: #FAFBFC;
+            --text-primary: #111827;
+            --text-secondary: #4B5563;
+            --border: #E5E7EB;
+            --card: #FFFFFF;
+            
+            /* Typography */
+            --font-title: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg);
+            color: var(--text-primary);
+            overflow: hidden; /* Desktop-first presentation */
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Presentation Container */
+        #presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Slide Core */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 5vw 8vw;
+            background-color: var(--bg);
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        /* Typography Styles */
+        h1, h2, h3 {
+            font-family: var(--font-title);
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        p, li {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            font-weight: 400;
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .highlight {
+            color: var(--primary);
+        }
+
+        /* Layout Systems */
+        .layout-hero {
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .layout-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            height: 100%;
+        }
+
+        .layout-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        /* UI Components */
+        .card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .metric {
+            font-family: var(--font-title);
+            font-size: 3.5rem;
+            color: var(--primary);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(22, 88, 255, 0.1);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        ul li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        ul li::before {
+            content: "•";
+            color: var(--primary);
+            font-size: 2rem;
+            position: absolute;
+            left: 0;
+            top: -0.5rem;
+        }
+
+        /* Images */
+        .image-container {
+            width: 100%;
+            height: 60vh;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Animations */
+        .anim {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .slide.active .anim.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Controls & Navigation */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+            z-index: 100;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 2rem;
+            right: 3rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .controls button {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .controls button:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .slide-number {
+            position: fixed;
+            bottom: 2rem;
+            left: 3rem;
+            font-family: var(--font-body);
+            color: var(--text-secondary);
+            font-weight: 500;
+            z-index: 100;
+            font-size: 1rem;
+        }
+
+        /* Decorators */
+        .divider {
+            width: 60px;
+            height: 4px;
+            background-color: var(--primary);
+            margin: 2rem 0;
+            border-radius: 2px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progress"></div>
+
+    <div id="presentation-container">
+        <section class="slide layout-hero">
+            <div class="anim" data-delay="0">
+                <span class="badge">Revisão Acadêmica</span>
+                <h1>Deep Learning em<br><span class="highlight">Sistemas CRISPR-Cas</span></h1>
+                <p style="font-size: 1.5rem; max-width: 800px; margin: 0 auto;">Uma Análise das Interseções entre Inteligência Artificial e Engenharia Genética (2019-2023)</p>
+            </div>
+            <div class="anim divider" style="margin: 3rem auto;" data-delay="100"></div>
+            <div class="anim" data-delay="200">
+                <p>Conference & Research Presentation</p>
+            </div>
+        </section>
+
+        <section class="slide">
+            <div class="layout-two-col">
+                <div>
+                    <h2 class="anim" data-delay="0">Agenda</h2>
+                    <div class="anim divider" data-delay="50"></div>
+                    <ul>
+                        <li class="anim" data-delay="100">Fundamentação e Contexto</li>
+                        <li class="anim" data-delay="150">O Desafio do <em>Genome Editing</em></li>
+                        <li class="anim" data-delay="200">Metodologia da Revisão</li>
+                        <li class="anim" data-delay="250"><em>Deep Learning</em>: Aplicações e Modelos</li>
+                        <li class="anim" data-delay="300">Análise de Resultados e Tendências</li>
+                        <li class="anim" data-delay="350">Implicações e Trabalhos Futuros</li>
+                    </ul>
+                </div>
+                <div class="anim image-container" data-delay="200">
+                    <img src="https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80" alt="DNA Abstract">
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">01. Contexto</span>
+            <h2 class="anim" data-delay="50">A Revolução do CRISPR-Cas</h2>
+            <div class="layout-two-col">
+                <div class="anim" data-delay="100">
+                    <p>Os sistemas CRISPR-Cas evoluíram de um <strong>mecanismo imunológico adaptativo</strong> bacteriano para uma ferramenta indispensável na pesquisa biotecnológica e biomédica.</p>
+                    <p>Esta técnica revolucionária permite o <em>genome editing</em> com precisão, explorando a capacidade inerente de direcionar e modificar sequências de DNA com eficiência sem precedentes.</p>
+                </div>
+                <div class="card anim" data-delay="150">
+                    <h3>O Componente Principal</h3>
+                    <p>O locus CRISPR no genoma bacteriano contém sequências repetitivas curtas intercaladas por espaçadores únicos derivados de invasores passados, processados em <em>mature CRISPR RNAs (crRNAs)</em>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">01. Contexto</span>
+            <h2 class="anim" data-delay="50">Arquiteturas Principais</h2>
+            <div class="layout-cards">
+                <div class="card anim" data-delay="100">
+                    <h3>CRISPR-Cas9 (Type II)</h3>
+                    <p>Requer a combinação de crRNA e tracrRNA para formar um único <em>single-guide RNA (sgRNA)</em>. Direciona a nuclease Cas9 para a sequência alvo, induzindo quebras para deleções ou inserções.</p>
+                </div>
+                <div class="card anim" data-delay="200">
+                    <h3>CRISPR-Cas12 (Type V)</h3>
+                    <p>Utiliza uma única molécula de RNA tanto para o processamento do array quanto para o reconhecimento do alvo, clivando o DNA em um padrão escalonado (*staggered pattern*).</p>
+                </div>
+                <div class="anim image-container" data-delay="300" style="height: auto; border: none; box-shadow: none;">
+                     <img style="border-radius: 12px;" src="https://images.unsplash.com/photo-1530026405186-ed1f139313f8?auto=format&fit=crop&w=800&q=80" alt="Microscopy Cells">
+                </div>
+            </div>
+        </section>
+
+        <section class="slide layout-hero">
+            <span class="badge anim" data-delay="0">02. O Problema</span>
+            <h2 class="anim" data-delay="100">A Complexidade da Predição</h2>
+            <div class="anim divider" style="margin: 2rem auto;" data-delay="150"></div>
+            <p class="anim" data-delay="200" style="font-size: 1.5rem; max-width: 900px; margin: 0 auto;">
+                Apesar do potencial transformador, <strong>a previsão precisa da atividade do <em>guide RNA (gRNA)</em></strong> permanece um desafio técnico significativo. O sucesso de um procedimento de edição depende de altíssima especificidade para evitar <em>off-target effects</em> indesejados.
+            </p>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">02. Motivação</span>
+            <h2 class="anim" data-delay="50">Por que Inteligência Artificial?</h2>
+            <div class="layout-two-col">
+                <div class="anim image-container" data-delay="100">
+                    <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=800&q=80" alt="Artificial Intelligence Node Structure">
+                </div>
+                <div>
+                    <p class="anim" data-delay="150">Métodos analíticos convencionais são insuficientes para a complexidade das relações <em>sequence-activity</em>.</p>
+                    <p class="anim" data-delay="200">Modelos de <strong>Deep Learning</strong> (aprendizado profundo):</p>
+                    <ul>
+                        <li class="anim" data-delay="250">Capturam padrões complexos não-lineares.</li>
+                        <li class="anim" data-delay="300">Baseiam predições em características de sequência diretas e latentes.</li>
+                        <li class="anim" data-delay="350">Aceleram o processo de design e otimização.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">03. Metodologia</span>
+            <h2 class="anim" data-delay="50">Design da Pesquisa</h2>
+            <div class="layout-cards">
+                <div class="card anim" data-delay="100">
+                    <div class="metric">WOS</div>
+                    <h3>Base de Dados</h3>
+                    <p>Busca focada no <em>Web of Science</em> utilizando termos rigorosos: "deep learning", "CRISPR-Cas", e "neural network".</p>
+                </div>
+                <div class="card anim" data-delay="200">
+                    <div class="metric">2019<span style="font-size: 1.5rem; color: var(--text-secondary)">-2023</span></div>
+                    <h3>Janela Temporal</h3>
+                    <p>Período selecionado intencionalmente para garantir contemporaneidade e foco nas inovações recentes, excluindo estudos obsoletos.</p>
+                </div>
+                <div class="card anim" data-delay="300">
+                    <div class="metric">Peer</div>
+                    <h3>Critério de Qualidade</h3>
+                    <p>Exclusividade para artigos de jornais <em>peer-reviewed</em> (revisados por pares), omitindo preprints e revisões genéricas.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">03. Bibliometria</span>
+            <h2 class="anim" data-delay="50">Distribuição Multidisciplinar</h2>
+            <div class="layout-two-col">
+                <div>
+                    <p class="anim" data-delay="100">Nenhum jornal monopoliza o campo. A pulverização das publicações reflete a natureza transversal da engenharia genética com a IA.</p>
+                    <div class="card anim" style="margin-top: 2rem;" data-delay="150">
+                        <h3>Top Journals (7.4% cada)</h3>
+                        <ul>
+                            <li>Nature Communications</li>
+                            <li>Computational and Structural Biotechnology Journal</li>
+                            <li>BMC Bioinformatics</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="anim" data-delay="200">
+                    <div class="card">
+                        <h3 style="margin-bottom: 0;">Diversidade de Fontes</h3>
+                        <div class="metric">51.8%</div>
+                        <p>dos artigos estão distribuídos em diversas outras revistas especializadas, validando o interesse global.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">03. Bibliometria</span>
+            <h2 class="anim" data-delay="50">Análise Temporal e Impacto</h2>
+            <div class="layout-cards">
+                <div class="card anim" data-delay="100">
+                    <div class="metric">16.1</div>
+                    <h3>Citações em Média</h3>
+                    <p>Indicando uma presença de trabalhos altamente influentes (*outliers*) que desviam a média para cima, enquanto a mediana permanece em 7.</p>
+                </div>
+                <div class="card anim" style="grid-column: span 2;" data-delay="200">
+                    <h3>O Ponto de Inflexão: 2021</h3>
+                    <p>O ano de 2019 marcou o início com publicações pioneiras. No entanto, <strong>2021</strong> representou uma conjuntura crítica com um pico expressivo de publicações, consolidando as fundações algorítmicas do setor.</p>
+                    <p>Dados preliminares de 2023 confirmam a manutenção deste momentum.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide layout-hero">
+            <span class="badge anim" data-delay="0">04. Aplicações</span>
+            <h2 class="anim" data-delay="100">Predição de Atividade do gRNA</h2>
+            <div class="anim divider" style="margin: 2rem auto;" data-delay="150"></div>
+            <p class="anim" data-delay="200" style="font-size: 1.5rem; max-width: 900px; margin: 0 auto;">
+                A aplicação mais dominante (com mais de 28 estudos analisados). Utiliza <em>Convolutional Neural Networks (CNNs)</em> e abordagens híbridas para modelar o espectro de eficácia do <em>on-target</em> ao <em>off-target</em>.
+            </p>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">04. Arquiteturas</span>
+            <h2 class="anim" data-delay="50">A Hegemonia das CNNs</h2>
+            <div class="layout-two-col">
+                <div>
+                    <p class="anim" data-delay="100">As Redes Neurais Convolucionais (*CNNs*) tornaram-se o padrão-ouro no processamento de <strong>sequence data</strong>.</p>
+                    <div class="anim divider" data-delay="150"></div>
+                    <h3 class="anim" data-delay="200">Por que CNNs?</h3>
+                    <ul>
+                        <li class="anim" data-delay="250">Especialistas em identificar padrões locais.</li>
+                        <li class="anim" data-delay="300">Robustez às variações de posicionamento.</li>
+                        <li class="anim" data-delay="350">Implementadas em modelos clássicos como DeepSgRNA, DeepCas9 e CRISPRon.</li>
+                    </ul>
+                </div>
+                <div class="anim image-container" data-delay="200">
+                    <img src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=800&q=80" alt="Code and Neural Networks">
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">04. Arquiteturas</span>
+            <h2 class="anim" data-delay="50">Modelagem Sequencial e Híbridos</h2>
+            <div class="layout-cards">
+                <div class="card anim" data-delay="100">
+                    <h3>RNNs & BiLSTMs</h3>
+                    <p>Redes Recorrentes, especialmente *Bi-directional LSTMs*, capturam dependências de longo prazo na sequência, processando dados em ambas as direções.</p>
+                </div>
+                <div class="card anim" data-delay="200">
+                    <h3>Modelos Híbridos</h3>
+                    <p>Fusão de arquiteturas para mitigar fraquezas individuais. Exemplos: CNN-SVR e CNN-XG (XGBoost) para robustez estatística superior.</p>
+                </div>
+                <div class="card anim" data-delay="300">
+                    <h3>Grafos</h3>
+                    <p>Uso de <em>Graph Convolutional Networks</em> para modelar interações espaciais e estruturas secundárias do RNA com maior fidelidade.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">04. Inovação</span>
+            <h2 class="anim" data-delay="50">Attention Mechanisms e Interpretabilidade</h2>
+            <div class="layout-two-col">
+                <div class="anim image-container" data-delay="100">
+                    <img src="https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&w=800&q=80" alt="Science Abstract Data">
+                </div>
+                <div>
+                    <p class="anim" data-delay="150">Herdados do Processamento de Linguagem Natural (NLP), os mecanismos de atenção estão revolucionando os modelos genômicos.</p>
+                    <div class="card anim" style="margin-top: 1.5rem;" data-delay="200">
+                        <h3>Foco Direcionado</h3>
+                        <p>Permitem que a IA "preste atenção" a partes vitais da sequência de input, revelando a importância de nucleotídeos específicos.</p>
+                    </div>
+                    <p class="anim" style="margin-top: 1.5rem;" data-delay="250">Isso resolve parcialmente o problema de "caixa-preta" do Deep Learning, entregando <strong>insights explicáveis</strong> aos biologistas.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">05. Expansão do Domínio</span>
+            <h2 class="anim" data-delay="50">Predição de Resultados de Edição</h2>
+            <div class="layout-two-col">
+                <div>
+                    <p class="anim" data-delay="100">Além da atividade do guia, prever o desfecho exato da modificação mediada pelo Cas9 é fundamental.</p>
+                    <div class="anim divider" data-delay="150"></div>
+                    <ul>
+                        <li class="anim" data-delay="200">Previsão de *mutational outcomes*.</li>
+                        <li class="anim" data-delay="250">Taxa de eficiência de clivagem exata.</li>
+                        <li class="anim" data-delay="300">Modelagem não-linear de perfis de reparo do DNA pós-clivagem.</li>
+                    </ul>
+                </div>
+                <div class="card anim" data-delay="200">
+                    <h3 class="highlight">O Papel Vital no Design</h3>
+                    <p>Saber como a célula reparará a quebra (ex: NHEJ vs HDR) dita o sucesso de terapias gênicas de precisão.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">05. Aplicação Generativa</span>
+            <h2 class="anim" data-delay="50">Design de gRNAs de Alta Atividade</h2>
+            <div class="layout-cards">
+                <div class="card anim" data-delay="100">
+                    <h3>O Desafio Inverso</h3>
+                    <p>Enquanto predizer avalia sequências existentes, modelos recentes desenham as próprias sequências <em>de novo</em> para maximizar eficácia.</p>
+                </div>
+                <div class="card anim" data-delay="200">
+                    <h3>Minimização de Risco</h3>
+                    <p>Estruturas profundas extrapolam correlações latentes para garantir especificidade, virtualmente zerando clivagens colaterais não intencionais.</p>
+                </div>
+                <div class="card anim" data-delay="300">
+                    <h3>Epigenome Editing</h3>
+                    <p>Desenho de guias não apenas para cortar DNA, mas para ativação, inibição e modificação epigenética controlada.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">06. Discussão</span>
+            <h2 class="anim" data-delay="50">Avanços e Desafios</h2>
+            <div class="layout-two-col">
+                <div class="anim image-container" data-delay="100">
+                    <img src="https://images.unsplash.com/photo-1581093458791-9f3c3900df4b?auto=format&fit=crop&w=800&q=80" alt="Laboratory Researcher">
+                </div>
+                <div>
+                    <h3 class="anim" data-delay="150">Limitações Atuais</h3>
+                    <ul>
+                        <li class="anim" data-delay="200">Dependência de extensos datasets experimentais rotulados.</li>
+                        <li class="anim" data-delay="250">Viés de dados em espécies não-modelo agronômicas.</li>
+                        <li class="anim" data-delay="300">Generalização cruzada entre diferentes sistemas Cas (Cas9 vs Cas12).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide layout-hero">
+            <span class="badge anim" data-delay="0">07. Trabalhos Futuros</span>
+            <h2 class="anim" data-delay="100">Horizontes Interdisciplinares</h2>
+            <div class="anim divider" style="margin: 2rem auto;" data-delay="150"></div>
+            <p class="anim" data-delay="200" style="font-size: 1.5rem; max-width: 900px; margin: 0 auto;">
+                A integração continuará a evoluir para <strong>modelos Multi-task</strong> e predição de ligação de fatores de transcrição, unificando IA explicável (XAI) com design terapêutico automatizado em tempo real.
+            </p>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">08. Conclusão</span>
+            <h2 class="anim" data-delay="50">Principais Insights</h2>
+            <div class="layout-cards">
+                <div class="card anim" data-delay="100">
+                    <div class="metric">AI + Bio</div>
+                    <h3>Sinergia Comprovada</h3>
+                    <p>O Deep Learning é oficialmente uma ferramenta indispensável para otimização de CRISPR-Cas.</p>
+                </div>
+                <div class="card anim" data-delay="200">
+                    <div class="metric">CNN</div>
+                    <h3>Dominância Técnica</h3>
+                    <p>A arquitetura Convolucional e os mecanismos de atenção lideram a predição genômica atual.</p>
+                </div>
+                <div class="card anim" data-delay="300">
+                    <div class="metric">Fast</div>
+                    <h3>Evolução Acelerada</h3>
+                    <p>O campo apresenta obsolescência rápida, demandando vigilância metodológica constante.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <span class="badge anim" data-delay="0">09. Referências</span>
+            <h2 class="anim" data-delay="50">Literatura Fundamental</h2>
+            <div class="layout-two-col" style="align-items: start;">
+                <div class="anim" data-delay="100">
+                    <ul>
+                        <li><strong>Doudna & Charpentier (2014).</strong> A nova fronteira de edição genômica.</li>
+                        <li><strong>Jinek et al. (2012).</strong> Base do mecanismo programável em CRISPR-Cas9.</li>
+                        <li><strong>LeCun et al. (2015).</strong> Fundamentos de representação profunda (Deep Learning).</li>
+                        <li><strong>Vaswani et al. (2017).</strong> Introdução aos mecanismos de atenção e transformers.</li>
+                    </ul>
+                </div>
+                <div class="card anim" data-delay="200">
+                    <h3>Nota Bibliográfica</h3>
+                    <p>Esta revisão sintetiza artigos peer-reviewed listados no banco de dados <em>Web of Science</em> entre o ciclo produtivo de 2019 a maio de 2023, abordando arquiteturas analíticas e generativas para CRISPR.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide layout-hero">
+            <div class="anim" data-delay="0">
+                <h1 style="color: var(--primary);">Obrigado.</h1>
+                <p style="font-size: 1.5rem; max-width: 600px; margin: 0 auto;">Espaço aberto para perguntas, discussões metodológicas e aplicações práticas.</p>
+            </div>
+            <div class="anim divider" style="margin: 3rem auto;" data-delay="100"></div>
+            <div class="anim" data-delay="200">
+                <p>Q&A Session</p>
+            </div>
+        </section>
+    </div>
+
+    <div class="slide-number" id="slideIndicator">1 / 20</div>
+    
+    <div class="controls">
+        <button id="prevBtn" aria-label="Previous Slide">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="nextBtn" aria-label="Next Slide">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            const indicator = document.getElementById('slideIndicator');
+            const progress = document.getElementById('progress');
+            let currentSlide = 0;
+            
+            // Interaction flags
+            let isAnimating = false;
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            function updateSlide(index) {
+                if (isAnimating || index < 0 || index >= totalSlides) return;
+                isAnimating = true;
+
+                // Remove active classes and hide animations
+                slides.forEach(slide => {
+                    slide.classList.remove('active');
+                    const elements = slide.querySelectorAll('.anim');
+                    elements.forEach(el => el.classList.remove('show'));
+                });
+
+                // Set new active slide
+                currentSlide = index;
+                slides[currentSlide].classList.add('active');
+                
+                // Update UI
+                indicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
+                progress.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+                // Trigger staggered animations
+                const activeElements = slides[currentSlide].querySelectorAll('.anim');
+                activeElements.forEach(el => {
+                    const delay = el.getAttribute('data-delay') || 0;
+                    setTimeout(() => {
+                        el.classList.add('show');
+                    }, parseInt(delay) + 100); // Base delay + element delay
+                });
+
+                setTimeout(() => {
+                    isAnimating = false;
+                }, 600); // Wait for CSS transition
+            }
+
+            // Next / Prev Actions
+            function nextSlide() {
+                if (currentSlide < totalSlides - 1) updateSlide(currentSlide + 1);
+            }
+
+            function prevSlide() {
+                if (currentSlide > 0) updateSlide(currentSlide - 1);
+            }
+
+            // Keyboard Navigation
+            document.addEventListener('keydown', (e) => {
+                switch(e.key) {
+                    case 'ArrowRight':
+                    case 'Space':
+                        e.preventDefault();
+                        nextSlide();
+                        break;
+                    case 'ArrowLeft':
+                        prevSlide();
+                        break;
+                    case 'Home':
+                        updateSlide(0);
+                        break;
+                    case 'End':
+                        updateSlide(totalSlides - 1);
+                        break;
+                }
+            });
+
+            // Touch / Swipe Navigation
+            document.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, {passive: true});
+
+            document.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, {passive: true});
+
+            function handleSwipe() {
+                const threshold = 50;
+                if (touchEndX < touchStartX - threshold) nextSlide();
+                if (touchEndX > touchStartX + threshold) prevSlide();
+            }
+
+            // Button Event Listeners
+            document.getElementById('nextBtn').addEventListener('click', nextSlide);
+            document.getElementById('prevBtn').addEventListener('click', prevSlide);
+
+            // Initialize first slide
+            updateSlide(0);
+        });
+    </script>
+</body>
+</html>
