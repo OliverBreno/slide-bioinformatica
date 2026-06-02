@@ -266,6 +266,50 @@
             font-size: 1rem;
         }
 
+        /* Data Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin-top: 0.75rem;
+        }
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 0.55rem 0.9rem;
+            text-align: left;
+            font-weight: 600;
+            font-family: var(--font-body);
+        }
+        .data-table td {
+            padding: 0.5rem 0.9rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            vertical-align: top;
+            line-height: 1.4;
+        }
+        .data-table tr:nth-child(even) td {
+            background: rgba(22,88,255,0.03);
+        }
+        .data-table td strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .data-table th:first-child,
+        .data-table td:first-child {
+            border-radius: 0;
+        }
+        .arch-tag {
+            display: inline-block;
+            background: rgba(22,88,255,0.12);
+            color: var(--primary);
+            padding: 0.1rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
         /* Decorators */
         .divider {
             width: 60px;
@@ -375,66 +419,283 @@
             </div>
         </section>
 
+        <!-- METODOLOGIA: Pipeline de Bioinformática -->
         <section class="slide">
             <span class="badge anim" data-delay="0">03. Metodologia</span>
-            <h2 class="anim" data-delay="50">Design da Pesquisa</h2>
-            <div class="layout-cards">
-                <div class="card anim" data-delay="100">
-                    <div class="metric">WOS</div>
-                    <h3>Base de Dados</h3>
-                    <p>Busca focada no <em>Web of Science</em> utilizando termos rigorosos: "deep learning", "CRISPR-Cas", e "neural network".</p>
+            <h2 class="anim" data-delay="50">Pipeline de Bioinformática</h2>
+            <div class="layout-two-col" style="align-items: center;">
+                <div>
+                    <p class="anim" data-delay="100">Os estudos revisados compartilham um <strong>pipeline comum</strong> que transforma sequências biológicas em predições de atividade usando modelos de deep learning.</p>
+                    <div class="anim divider" data-delay="150"></div>
+                    <div class="card anim" data-delay="200">
+                        <h3>Entrada Biológica</h3>
+                        <p>Sequência do <strong>gRNA (20 nucleotídeos)</strong> + sequência do DNA-alvo + motivo <strong>PAM</strong> (ex: NGG para Cas9). Alguns modelos incluem também dados epigenéticos (acessibilidade da cromatina).</p>
+                    </div>
+                    <div class="card anim" style="margin-top: 1.5rem;" data-delay="300">
+                        <h3>Saída Predita</h3>
+                        <p>Score de atividade <strong>on-target</strong> (eficiência de corte no local desejado) e/ou <strong>off-target</strong> (risco de cortes não intencionais em outros loci do genoma).</p>
+                    </div>
                 </div>
-                <div class="card anim" data-delay="200">
-                    <div class="metric">2019<span style="font-size: 1.5rem; color: var(--text-secondary)">-2023</span></div>
-                    <h3>Janela Temporal</h3>
-                    <p>Período selecionado intencionalmente para garantir contemporaneidade e foco nas inovações recentes, excluindo estudos obsoletos.</p>
-                </div>
-                <div class="card anim" data-delay="300">
-                    <div class="metric">Peer</div>
-                    <h3>Critério de Qualidade</h3>
-                    <p>Exclusividade para artigos de jornais <em>peer-reviewed</em> (revisados por pares), omitindo preprints e revisões genéricas.</p>
+                <div class="anim" data-delay="150">
+                    <!-- Pipeline visual -->
+                    <div style="display: flex; flex-direction: column; gap: 0; align-items: stretch;">
+                        <div class="card" style="text-align: center; padding: 1rem; border-radius: 12px 12px 0 0; border-bottom: none; background: rgba(22,88,255,0.08);">
+                            <p style="margin: 0; font-weight: 600; color: var(--primary); font-size: 1rem;">Sequência gRNA + DNA-alvo</p>
+                            <p style="margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--text-secondary);">ATCG... (20nt + PAM)</p>
+                        </div>
+                        <div style="text-align: center; padding: 0.5rem; background: var(--border); font-size: 1.5rem; color: var(--primary);">↓</div>
+                        <div class="card" style="text-align: center; padding: 1rem; border-radius: 0; border-top: none; border-bottom: none;">
+                            <p style="margin: 0; font-weight: 600; font-size: 1rem;">Codificação One-Hot</p>
+                            <p style="margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--text-secondary);">A→[1,0,0,0] T→[0,1,0,0] G→[0,0,1,0] C→[0,0,0,1]</p>
+                        </div>
+                        <div style="text-align: center; padding: 0.5rem; background: var(--border); font-size: 1.5rem; color: var(--primary);">↓</div>
+                        <div class="card" style="text-align: center; padding: 1rem; border-radius: 0; border-top: none; border-bottom: none; background: rgba(22,88,255,0.05);">
+                            <p style="margin: 0; font-weight: 600; font-size: 1rem;">Modelo de Deep Learning</p>
+                            <p style="margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--text-secondary);">CNN / BiLSTM / Transformer / Híbrido</p>
+                        </div>
+                        <div style="text-align: center; padding: 0.5rem; background: var(--border); font-size: 1.5rem; color: var(--primary);">↓</div>
+                        <div class="card" style="text-align: center; padding: 1rem; border-radius: 0 0 12px 12px; border-top: none; background: rgba(22,88,255,0.08);">
+                            <p style="margin: 0; font-weight: 600; color: var(--primary); font-size: 1rem;">Score de Atividade</p>
+                            <p style="margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--text-secondary);">On-target efficiency / Off-target risk</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
+        <!-- METODOLOGIA: CNNs e Sequências -->
         <section class="slide">
-            <span class="badge anim" data-delay="0">03. Bibliometria</span>
-            <h2 class="anim" data-delay="50">Distribuição Multidisciplinar</h2>
+            <span class="badge anim" data-delay="0">03. Metodologia</span>
+            <h2 class="anim" data-delay="50">Redes Neurais Convolucionais (CNNs)</h2>
             <div class="layout-two-col">
                 <div>
-                    <p class="anim" data-delay="100">Nenhum jornal monopoliza o campo. A pulverização das publicações reflete a natureza transversal da engenharia genética com a IA.</p>
-                    <div class="card anim" style="margin-top: 2rem;" data-delay="150">
-                        <h3>Top Journals (7.4% cada)</h3>
-                        <ul>
-                            <li>Nature Communications</li>
-                            <li>Computational and Structural Biotechnology Journal</li>
-                            <li>BMC Bioinformatics</li>
-                        </ul>
+                    <p class="anim" data-delay="100">As CNNs são a arquitetura <strong>mais utilizada</strong> nos 54 estudos revisados, adaptadas do processamento de imagens para análise de sequências de DNA/RNA.</p>
+                    <div class="anim divider" data-delay="150"></div>
+                    <div class="card anim" data-delay="200">
+                        <h3>Como funcionam em sequências?</h3>
+                        <p>Filtros convolucionais deslizam sobre a sequência codificada detectando <strong>motifs locais</strong> (padrões de nucleotídeos) — análogos a "palavras" biologicamente relevantes, independente da posição.</p>
+                    </div>
+                    <div class="card anim" style="margin-top: 1.5rem;" data-delay="300">
+                        <h3>Vantagem Chave</h3>
+                        <p>Robustez a variações de posição: um mesmo padrão é reconhecido independentemente de onde aparece na sequência.</p>
                     </div>
                 </div>
-                <div class="anim" data-delay="200">
-                    <div class="card">
-                        <h3 style="margin-bottom: 0;">Diversidade de Fontes</h3>
-                        <div class="metric">51.8%</div>
-                        <p>dos artigos estão distribuídos em diversas outras revistas especializadas, validando o interesse global.</p>
+                <div>
+                    <h3 class="anim" data-delay="100" style="color: var(--text-primary); margin-bottom: 1.5rem;">Modelos Baseados em CNN</h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div class="card anim" data-delay="150" style="padding: 1rem 1.5rem;">
+                            <p style="margin: 0; font-size: 1rem;"><strong style="color: var(--primary);">DeepSgRNA</strong> — predição de eficiência do sgRNA para Cas9</p>
+                        </div>
+                        <div class="card anim" data-delay="200" style="padding: 1rem 1.5rem;">
+                            <p style="margin: 0; font-size: 1rem;"><strong style="color: var(--primary);">CRISPRon</strong> — predição on-target com CNN profunda</p>
+                        </div>
+                        <div class="card anim" data-delay="250" style="padding: 1rem 1.5rem;">
+                            <p style="margin: 0; font-size: 1rem;"><strong style="color: var(--primary);">CRISPR-OTE</strong> — CNN + BiLSTM para eficiência on-target</p>
+                        </div>
+                        <div class="card anim" data-delay="300" style="padding: 1rem 1.5rem;">
+                            <p style="margin: 0; font-size: 1rem;"><strong style="color: var(--primary);">CNN-SVR / CNN-XGBoost</strong> — modelos híbridos para robustez estatística</p>
+                        </div>
+                        <div class="card anim" data-delay="350" style="padding: 1rem 1.5rem;">
+                            <p style="margin: 0; font-size: 1rem;"><strong style="color: var(--primary);">TransCrispr</strong> — Transformer + CNN para <em>knockout</em> efficacy</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- METODOLOGIA: BiLSTM, Atenção e Híbridos -->
         <section class="slide">
-            <span class="badge anim" data-delay="0">03. Bibliometria</span>
-            <h2 class="anim" data-delay="50">Análise Temporal e Impacto</h2>
+            <span class="badge anim" data-delay="0">03. Metodologia</span>
+            <h2 class="anim" data-delay="50">BiLSTMs, Atenção e Modelos Híbridos</h2>
             <div class="layout-cards">
                 <div class="card anim" data-delay="100">
-                    <div class="metric">16.1</div>
-                    <h3>Citações em Média</h3>
-                    <p>Indicando uma presença de trabalhos altamente influentes (*outliers*) que desviam a média para cima, enquanto a mediana permanece em 7.</p>
+                    <h3>BiLSTM</h3>
+                    <p>Redes recorrentes <strong>bidirecionais</strong> que processam a sequência nos dois sentidos (5'→3' e 3'→5'), capturando dependências de longo alcance entre nucleotídeos distantes. Usadas em <em>Apindel</em> e <em>CRISPR-OTE</em>.</p>
                 </div>
-                <div class="card anim" style="grid-column: span 2;" data-delay="200">
-                    <h3>O Ponto de Inflexão: 2021</h3>
-                    <p>O ano de 2019 marcou o início com publicações pioneiras. No entanto, <strong>2021</strong> representou uma conjuntura crítica com um pico expressivo de publicações, consolidando as fundações algorítmicas do setor.</p>
-                    <p>Dados preliminares de 2023 confirmam a manutenção deste momentum.</p>
+                <div class="card anim" data-delay="200">
+                    <h3>Mecanismos de Atenção</h3>
+                    <p>Herdados do NLP, permitem que o modelo "foque" em posições específicas da sequência. Tornam os modelos <strong>interpretáveis</strong>: revelam quais nucleotídeos mais influenciam a atividade do gRNA. Usados em <em>BE-DICT</em> e <em>CRISPR-ONT</em>.</p>
+                </div>
+                <div class="card anim" data-delay="300">
+                    <h3>Redes de Grafos (GCN)</h3>
+                    <p>Modelam a <strong>estrutura secundária do RNA</strong> como um grafo — nós são nucleotídeos, arestas são interações de pareamento. Capturam informações espaciais que sequências lineares não representam.</p>
+                </div>
+            </div>
+            <div class="card anim" style="margin-top: 2rem;" data-delay="400">
+                <p style="margin: 0; text-align: center; font-size: 1rem;"><strong>Métricas de avaliação usadas nos estudos:</strong> AUC (área sob a curva ROC), Correlação de Spearman, Log-likelihood, Cosine Similarity — variando por objetivo de cada modelo.</p>
+            </div>
+        </section>
+
+        <!-- FIGURA 1 -->
+        <section class="slide">
+            <span class="badge anim" data-delay="0">04. Gráficos e Tabelas</span>
+            <h2 class="anim" data-delay="50">Figura 1 — Distribuição de Publicações e Citações</h2>
+            <div class="layout-two-col" style="align-items: center; gap: 3rem; height: 100%;">
+                <div class="anim" data-delay="100" style="height: 65vh; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,0.08);">
+                    <img src="https://www.frontiersin.org/files/Articles/1226182/xml-images/fbioe-11-1226182-g001.webp"
+                         alt="Figura 1 — Distribuição de publicações e citações"
+                         style="width: 100%; height: 100%; object-fit: contain; background: white; padding: 0.5rem;">
+                </div>
+                <div>
+                    <h3 class="anim" data-delay="150">Como Ler a Figura</h3>
+                    <ul>
+                        <li class="anim" data-delay="200"><strong>(A) Publicações por ano:</strong> crescimento até o pico de <strong>17 artigos em 2021</strong>, seguido de estabilização — confirma amadurecimento do campo.</li>
+                        <li class="anim" data-delay="270"><strong>(B) Frequência de citações:</strong> a maioria dos artigos tem poucas citações; poucos trabalhos pioneiros concentram o impacto. Mediana = <strong>7</strong>, Média = <strong>16.1</strong>.</li>
+                        <li class="anim" data-delay="340"><strong>(C) Violin plot:</strong> a largura da "viola" mostra onde se concentram as citações em cada ano. Artigos de 2019-2020 acumulam mais citações por serem mais antigos.</li>
+                    </ul>
+                    <div class="card anim" style="margin-top: 1.5rem;" data-delay="410">
+                        <h3>O que a assimetria significa?</h3>
+                        <p style="font-size: 1rem;">Média muito maior que a mediana indica distribuição com <em>cauda longa</em> — alguns artigos fundacionais (DeepCas9, CRISPRon) acumulam citações desproporcionais.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABELA 3 -->
+        <section class="slide" style="padding: 3vw 5vw;">
+            <span class="badge anim" data-delay="0">04. Gráficos e Tabelas</span>
+            <h2 class="anim" data-delay="50" style="font-size: 2rem; margin-bottom: 0.75rem;">Tabela 3 — Predição de Atividade de gRNA (28 estudos)</h2>
+            <p class="anim" data-delay="80" style="font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--text-secondary);">Cada linha é um estudo independente. A coluna <strong>Arquitetura</strong> revela qual tipo de rede foi usada e por quê.</p>
+            <table class="data-table anim" data-delay="120">
+                <thead>
+                    <tr>
+                        <th>Autores</th>
+                        <th>Modelo</th>
+                        <th>Arquitetura</th>
+                        <th>Contribuição Principal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Shrawgi &amp; Sisodia (2019)</td>
+                        <td><strong>DeepSgRNA</strong></td>
+                        <td><span class="arch-tag">CNN</span></td>
+                        <td>Um dos primeiros modelos CNN para eficiência de sgRNA em Cas9</td>
+                    </tr>
+                    <tr>
+                        <td>Ameen et al. (2021)</td>
+                        <td><strong>—</strong></td>
+                        <td><span class="arch-tag">CNN + SVR</span></td>
+                        <td>Modelo híbrido para predição de atividade em CRISPR-Cas12</td>
+                    </tr>
+                    <tr>
+                        <td>Xie et al. (2023)</td>
+                        <td><strong>CRISPR-OTE</strong></td>
+                        <td><span class="arch-tag">CNN + BiLSTM</span></td>
+                        <td>Combina extração local (CNN) e dependências de longo alcance (BiLSTM) para eficiência on-target</td>
+                    </tr>
+                    <tr>
+                        <td>Zhang et al. (2021)</td>
+                        <td><strong>CRISPR-ONT / OFFT</strong></td>
+                        <td><span class="arch-tag">CNN + Atenção</span></td>
+                        <td>Par de modelos interpretativos — atenção revela nucleotídeos críticos na sequência</td>
+                    </tr>
+                    <tr>
+                        <td>Wan &amp; Jiang (2023)</td>
+                        <td><strong>TransCrispr</strong></td>
+                        <td><span class="arch-tag">Transformer + CNN</span></td>
+                        <td>Arquitetura híbrida moderna para predição de eficácia de <em>knockout</em></td>
+                    </tr>
+                    <tr>
+                        <td>Kirillov et al. (2022)</td>
+                        <td><strong>—</strong></td>
+                        <td><span class="arch-tag">Capsule + GP</span></td>
+                        <td>Redes capsulares com processos gaussianos para eficiência de clivagem do gRNA</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="anim" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;" data-delay="200">* Tabela exibe seleção representativa dos 28 estudos. Cada grupo usou dataset independente, tornando comparação numérica direta inviável.</p>
+        </section>
+
+        <!-- TABELAS 4, 5, 6 -->
+        <section class="slide" style="padding: 3vw 5vw;">
+            <span class="badge anim" data-delay="0">04. Gráficos e Tabelas</span>
+            <h2 class="anim" data-delay="50" style="font-size: 2rem; margin-bottom: 1rem;">Tabelas 4, 5 e 6 — Outras Aplicações</h2>
+            <div class="layout-two-col" style="gap: 2.5rem; align-items: start;">
+                <div>
+                    <h3 class="anim" data-delay="80" style="font-size: 1.1rem; margin-bottom: 0.5rem;">Tabela 4 — Predição de Resultados de Edição (9 estudos)</h3>
+                    <table class="data-table anim" data-delay="120">
+                        <thead>
+                            <tr>
+                                <th>Modelo</th>
+                                <th>Arquitetura</th>
+                                <th>Objetivo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Apindel</strong></td>
+                                <td><span class="arch-tag">BiLSTM + Atenção</span></td>
+                                <td>Prediz qual inserção/deleção ocorre após o corte (NHEJ)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>BE-DICT</strong></td>
+                                <td><span class="arch-tag">Atenção</span></td>
+                                <td>Resultados de <em>base editing</em> sem quebra dupla</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SeqGAN</strong></td>
+                                <td><span class="arch-tag">CNN + GAN</span></td>
+                                <td>Generalização para predição de clivagem off-target</td>
+                            </tr>
+                            <tr>
+                                <td><strong>EditPredict</strong></td>
+                                <td><span class="arch-tag">CNN</span></td>
+                                <td>Predição de eventos de edição de RNA</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <h3 class="anim" data-delay="80" style="font-size: 1.1rem; margin-bottom: 0.5rem;">Tabela 5 — Design de gRNAs de Alta Atividade (4 estudos)</h3>
+                    <table class="data-table anim" data-delay="150">
+                        <thead>
+                            <tr>
+                                <th>Modelo</th>
+                                <th>Arquitetura</th>
+                                <th>Objetivo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>DeepGuide</strong></td>
+                                <td><span class="arch-tag">Rede Neural</span></td>
+                                <td>Gera gRNAs otimizados para mutagênese em levedura</td>
+                            </tr>
+                            <tr>
+                                <td><strong>DeepHF</strong></td>
+                                <td><span class="arch-tag">RNN + biofísica</span></td>
+                                <td>Otimiza variantes SpCas9 de alta fidelidade</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h3 class="anim" data-delay="180" style="font-size: 1.1rem; margin-bottom: 0.5rem; margin-top: 1.25rem;">Tabela 6 — Sistemas Automatizados (4 estudos)</h3>
+                    <table class="data-table anim" data-delay="210">
+                        <thead>
+                            <tr>
+                                <th>Modelo</th>
+                                <th>Arquitetura</th>
+                                <th>Objetivo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Inception v3</strong></td>
+                                <td><span class="arch-tag">CNN Visão</span></td>
+                                <td>Injeta embriões de zebrafish automaticamente</td>
+                            </tr>
+                            <tr>
+                                <td><strong>AI-PS</strong></td>
+                                <td><span class="arch-tag">CNN + CRISPRi</span></td>
+                                <td>Triagem fotosselecionável — seleciona células editadas</td>
+                            </tr>
+                            <tr>
+                                <td><strong>FCN</strong></td>
+                                <td><span class="arch-tag">Conv. Total</span></td>
+                                <td>Eletroporação de precisão em células individuais</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </section>
@@ -624,7 +885,7 @@
         </section>
     </div>
 
-    <div class="slide-number" id="slideIndicator">1 / 20</div>
+    <div class="slide-number" id="slideIndicator">1 / 23</div>
     
     <div class="controls">
         <button id="prevBtn" aria-label="Previous Slide">
